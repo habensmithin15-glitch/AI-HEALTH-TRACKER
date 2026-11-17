@@ -16,7 +16,11 @@ export const AuthProvider = ({ children }) => {
           setUser(res.data);
         } catch (err) {
           console.error(err);
-          localStorage.removeItem('token');
+          // Only discard the token when the server rejects it. A network error or a
+          // slow cold start should not log the user out.
+          if (err.response?.status === 401) {
+            localStorage.removeItem('token');
+          }
         }
       }
       setLoading(false);
@@ -25,18 +29,26 @@ export const AuthProvider = ({ children }) => {
     checkLoggedIn();
   }, []);
 
+  const loadProfileWithToken = async (token) => {
+    if (!token) throw new Error('No token returned by server');
+    localStorage.setItem('token', token);
+    try {
+      const profileRes = await api.get('/auth/profile');
+      setUser(profileRes.data);
+    } catch (err) {
+      localStorage.removeItem('token');
+      throw err;
+    }
+  };
+
   const login = async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
-    localStorage.setItem('token', res.data.token);
-    const profileRes = await api.get('/auth/profile');
-    setUser(profileRes.data);
+    const res = await api.post('/auth/login', { email: email.trim(), password });
+    await loadProfileWithToken(res.data?.token);
   };
 
   const register = async (userData) => {
-    const res = await api.post('/auth/register', userData);
-    localStorage.setItem('token', res.data.token);
-    const profileRes = await api.get('/auth/profile');
-    setUser(profileRes.data);
+    const res = await api.post('/auth/register', { ...userData, email: userData.email.trim() });
+    await loadProfileWithToken(res.data?.token);
   };
 
   const updateProfile = async (profileData) => {

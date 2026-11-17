@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, Activity, ArrowRight, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getErrorMessage } from '../services/api';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -19,7 +20,7 @@ const Login = () => {
       toast.success('Successfully logged in!');
       navigate('/');
     } catch (err) {
-      toast.error(err.response?.data?.msg || 'An error occurred during login');
+      toast.error(getErrorMessage(err, 'An error occurred during login'));
     } finally {
       setIsSubmitting(false);
     }

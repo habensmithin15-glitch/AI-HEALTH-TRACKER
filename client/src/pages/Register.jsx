@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { User, Mail, Lock, Activity, ArrowRight, Sparkles, Scale, Ruler, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getErrorMessage } from '../services/api';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -22,7 +23,7 @@ const Register = () => {
       toast.success('Account created successfully!');
       navigate('/');
     } catch (err) {
-      toast.error(err.response?.data?.msg || 'An error occurred during registration');
+      toast.error(getErrorMessage(err, 'An error occurred during registration'));
     } finally {
       setIsSubmitting(false);
     }
@@ -127,9 +128,9 @@ const Register = () => {
                     <Lock className="h-5 w-5 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                   </div>
                   <input
-                    type="password" name="password" required
+                    type="password" name="password" required minLength={6}
                     className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 placeholder-gray-400 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent sm:text-sm transition-all shadow-sm"
-                    placeholder="••••••••"
+                    placeholder="At least 6 characters"
                     onChange={handleChange}
                   />
                 </div>
@@ -144,7 +145,7 @@ const Register = () => {
                       <Calendar className="h-4 w-4 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                     </div>
                     <input
-                      type="number" name="age"
+                      type="number" name="age" min="1"
                       className="block w-full pl-8 pr-2 py-2.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 placeholder-gray-400 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent sm:text-sm transition-all shadow-sm"
                       placeholder="Years"
                       onChange={handleChange}
@@ -158,7 +159,7 @@ const Register = () => {
                       <Scale className="h-4 w-4 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                     </div>
                     <input
-                      type="number" name="weight"
+                      type="number" name="weight" min="1"
                       className="block w-full pl-8 pr-2 py-2.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 placeholder-gray-400 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent sm:text-sm transition-all shadow-sm"
                       placeholder="kg"
                       onChange={handleChange}
@@ -172,7 +173,7 @@ const Register = () => {
                       <Ruler className="h-4 w-4 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                     </div>
                     <input
-                      type="number" name="height"
+                      type="number" name="height" min="1"
                       className="block w-full pl-8 pr-2 py-2.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 placeholder-gray-400 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent sm:text-sm transition-all shadow-sm"
                       placeholder="cm"
                       onChange={handleChange}
